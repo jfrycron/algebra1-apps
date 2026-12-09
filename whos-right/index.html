@@ -28,7 +28,7 @@ case 25:return ['A tank starts with '+(r+10)+' gallons and loses '+r+' gallons p
 case 26:m=pick([2,3,4,5]);b=pick([-3,-2,1]);return [e(),inter(b),inter(m)];
 case 27:m=pick([-4,-2,2,4]);return [tb(),equ(m,b),equ(b===m? -b:b,m)];
 case 28:return [g(),equ(m,b),equ(m,-b)];
-case 29:return ['A plant grows '+r+' cm each week and is initially '+(r+7)+' cm tall.','I think the slope represents the weekly growth.','I think the slope represents the starting height.'];
+case 29:return ['A plant grows '+r+' cm each week and is initially '+(r+7)+' cm tall.',equ(r,r+7),equ(r+7,r)];
 }}
 function explanation(t,q){
 const correct=q[1].replace(/^I think /,'').replace(/\.$/,'');
@@ -44,7 +44,7 @@ case 7:case 23:reason='As x increases, y decreases. The slope must be negative.'
 case 12:case 13:case 26:reason='In y = mx + b, the constant b is the y-intercept, including its sign.';break;
 case 10:case 15:case 27:reason='The slope is the change per unit of x. The y-intercept is the value when x = 0.';break;
 case 11:case 14:case 25:reason='The amount remaining decreases, so the rate of change is negative.';break;
-case 29:reason='Slope describes how much the height changes each week, not its initial height.';break;
+case 29:reason='The weekly growth is the slope, and the initial height is the y-intercept.';break;
 default:reason='Compare the slope and y-intercept.';
 }return reason;
 }
