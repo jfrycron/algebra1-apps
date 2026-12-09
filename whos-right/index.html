@@ -10,6 +10,8 @@ let b=pick([-5,-3,-2,1,2,3,5]),m=pick([-4,-2,-.5,-.25,.25,.5,2,4]),r=rand(2,6),s
 const interceptFirst=[10,11,14,15,25,29].includes(t)&&Math.random()<.5;
 const slope=v=>'I think the slope is '+fmt(v)+'.',inter=v=>'I think the y-intercept is '+fmt(v)+'.',equ=(a,c)=>'I think the equation is '+(interceptFirst?`y = ${fmt(c)} ${a<0?'−':'+'} ${Math.abs(a)===1?'':fmt(Math.abs(a))}x`:eq(a,c).replace(/<[^>]+>/g,''))+'.',point=(a,c)=>'I think the line crosses the y-axis at ('+a+', '+c+').',g=()=>graph(m,b),tb=(x=0)=>table(m,b,x,step),e=()=>eq(m,b);
 switch(t){
+case 34:{m=pick([-5,-4,-3,-2,2,3,4,5]);let n=Math.abs(m),dir=m<0?'down':'up';return [e(),'Starting at the y-intercept, I would go '+dir+' '+n+' and right 1.','Starting at the y-intercept, I would go '+dir+' 1 and right '+n+'.'];}
+case 35:{m=pick([-5,-4,-3,-2,2,3,4,5]);let f=d=>'I can write the equation as y = '+fmt(m)+'/'+d+' x '+(b<0?'−':'+')+' '+Math.abs(b)+'.';return [e(),f(1),f(Math.abs(m))];}
 case 0:case 16:return [g(),slope(m),slope(1/m)];
 case 1:m=-Math.abs(m);return [g(),slope(m),slope(-m)];
 case 2:return [g(),inter(b),inter(-b)];
@@ -39,6 +41,7 @@ function explanation(t,q){
 const correct=q[1].replace(/^I think /,'').replace(/\.$/,'');
 let reason;
 switch(t){
+case 34:reason='An integer slope has an implied denominator of 1. The numerator gives the rise and the denominator gives the run.';break;case 35:reason='Dividing an integer by 1 leaves its value unchanged. Dividing by its magnitude changes the slope.';break;
 case 30:case 31:case 33:reason='A line steeper than 45° has a slope magnitude greater than 1. A flatter line has a slope magnitude less than 1.';break;case 32:reason='A line rising from left to right has positive slope; a falling line has negative slope.';break;case 0:case 8:case 16:case 3:case 19:reason='Slope is rise divided by run, not run divided by rise.';break;
 case 1:case 20:case 4:case 22:reason='The line decreases from left to right, so its slope is negative.';break;
 case 2:case 28:reason='The y-intercept is where the line crosses the y-axis. Check its sign.';break;
@@ -56,7 +59,7 @@ default:reason='Compare the slope and y-intercept.';
 function spoken(t,raw){return '<div class="speech">“'+raw+'”</div>';}
 const studentNames=["Jordan","Taylor","Morgan","Alex","Cameron","Avery","Riley","Casey","Sam","Jamie","Drew","Quinn","Maya","Noah","Sofia","Ethan","Amir","Zoe","Liam","Nina","Mateo","Layla","Isaac","Chloe","Jalen","Aaliyah"];let names=[];
 let history=[],cursor=-1;
-const modes={Mixed:Array.from({length:34},(_,i)=>i).filter(i=>![3,19,12,13,26].includes(i)),Graphs:[0,1,2,8,16,20,24,28],"Graphs — No Scaling":[30,31,32,33],Tables:[5,6,7,9,17,18,23,27],Equations:[4,21,22],Stories:[10,11,14,15,25,29]};
+const modes={Mixed:Array.from({length:36},(_,i)=>i).filter(i=>![3,19,12,13,26].includes(i)),Graphs:[0,1,2,8,16,20,24,28],"Graphs — No Scaling":[30,31,32,33],Tables:[5,6,7,9,17,18,23,27],Equations:[4,21,22,34,35],Stories:[10,11,14,15,25,29]};
 function updateNav(){ $('prev').disabled=cursor<=0;$('forward').disabled=cursor>=history.length-1&&!answered;$('position').textContent='Problem '+(cursor+1)+' of '+history.length;}
 function next(){if(cursor<history.length-1){cursor++;renderProblem();return}if(cursor>=0&&!answered)return;let pool=modes[$('mode').value].filter(x=>x!==last);let id=pick(pool);let n=[pick(studentNames)];n.push(pick(studentNames.filter(x=>x!==n[0])));history.push({id,q:make(id),names:n,correct:Math.random()<.5?0:1,selected:null});cursor=history.length-1;renderProblem()}
 function renderProblem(){let item=history[cursor];last=item.id;q=item.q;names=item.names;answered=false;$('explanation').classList.remove('visible');$('explanation').textContent='';document.body.classList.remove('win');$('prompt').innerHTML=q[0].replace(/ Who’s right\?/g,'').replace(/^Find the slope\./,'').replace(/^Find the y-intercept\./,'').replace(/^Write an equation\./,'');$('reference-control').hidden=!(last>=30&&last<=33);syncReference();$('next').hidden=true;let correct=item.correct;$('choices').innerHTML='';for(let i=0;i<2;i++){let el=document.createElement('button');el.type='button';el.id=i?'b':'a';el.className='statement answer';el.innerHTML=`<span class="letter">${names[i]} says:</span>`+spoken(last,q[i===correct?1:2],q[0]);$('choices').append(el)}$('choices').classList.toggle('visual',/<(?:svg|table)/.test(q[1]));['a','b'].forEach((id,i)=>{let el=$(id);el.disabled=false;el.className='statement answer';el.onclick=()=>answer(i,correct)});document.querySelectorAll('#prompt svg').forEach((s,i)=>{let id='clip'+i;s.querySelector('clipPath').id=id;s.querySelector('g').setAttribute('clip-path',`url(#${id})`)})
