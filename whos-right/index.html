@@ -23,7 +23,7 @@ case 4:case 22:m=-Math.abs(m);return [e(),'I think the line decreases from left 
 case 12:case 13:return [e(),inter(b),inter(-b)];
 case 21:return [e(),point(0,b),point(b,0)];
 case 10:case 15:return ['A plant starts at '+(r+7)+' cm and grows '+r+' cm each week.',equ(r,r+7),equ(r+7,r)];
-case 11:case 14:{let rate=pick([.02,.04,.05,.08]),gas=rand(10,18);return ['Two students wrote equations for the amount of gas remaining in a car’s gas tank.',equ(-rate,gas),equ(rate,gas)];}
+case 11:case 14:{let rate=pick([.02,.04,.05,.08]),gas=rand(10,18);return ['A car starts with '+gas+' gallons of gas and uses '+rate+' gallons per mile. Two students wrote equations for the amount of gas remaining after x miles.',equ(-rate,gas),equ(rate,gas)];}
 case 25:return ['A tank starts with '+(r+10)+' gallons and loses '+r+' gallons per hour.',equ(-r,r+10),equ(r,r+10)];
 case 26:m=pick([2,3,4,5]);b=pick([-3,-2,1]);return [e(),inter(b),inter(m)];
 case 27:m=pick([-4,-2,2,4]);return [tb(),equ(m,b),equ(b===m? -b:b,m)];
