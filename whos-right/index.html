@@ -7,7 +7,8 @@ function table(m,b,start,step){let s='<table><tr><th>x</th><th>y</th></tr>';for(
 function sketch(m,b){return '<svg viewBox="0 0 240 240" role="img" aria-label="Unnumbered coordinate plane"><defs><clipPath id="CLIP"><rect x="12" y="12" width="216" height="216"/></clipPath></defs><path d="M12 120H228 M120 228V12 M220 115L228 120L220 125 M20 115L12 120L20 125 M115 20L120 12L125 20 M115 220L120 228L125 220" fill="none" stroke="#172033" stroke-width="2.5"/><path class="slope-reference" d="'+(m>0?'M12 228L228 12':'M12 12L228 228')+'" stroke="#777" stroke-opacity=".19" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/><g clip-path="url(#CLIP)"><line x1="12" y1="'+(120-13*b+108*m)+'" x2="228" y2="'+(120-13*b-108*m)+'" stroke="#2468a4" stroke-width="3.5"/></g></svg>';}
 function make(t){
 let b=pick([-5,-3,-2,1,2,3,5]),m=pick([-4,-2,-.5,-.25,.25,.5,2,4]),r=rand(2,6),step=pick([2,4]),start=step*rand(1,2);
-const slope=v=>'I think the slope is '+fmt(v)+'.',inter=v=>'I think the y-intercept is '+fmt(v)+'.',equ=(a,c)=>'I think the equation is '+eq(a,c).replace(/<[^>]+>/g,'')+'.',point=(a,c)=>'I think the line crosses the y-axis at ('+a+', '+c+').',g=()=>graph(m,b),tb=(x=0)=>table(m,b,x,step),e=()=>eq(m,b);
+const interceptFirst=[10,11,14,15,25,29].includes(t)&&Math.random()<.5;
+const slope=v=>'I think the slope is '+fmt(v)+'.',inter=v=>'I think the y-intercept is '+fmt(v)+'.',equ=(a,c)=>'I think the equation is '+(interceptFirst?`y = ${fmt(c)} ${a<0?'−':'+'} ${Math.abs(a)===1?'':fmt(Math.abs(a))}x`:eq(a,c).replace(/<[^>]+>/g,''))+'.',point=(a,c)=>'I think the line crosses the y-axis at ('+a+', '+c+').',g=()=>graph(m,b),tb=(x=0)=>table(m,b,x,step),e=()=>eq(m,b);
 switch(t){
 case 0:case 16:return [g(),slope(m),slope(1/m)];
 case 1:m=-Math.abs(m);return [g(),slope(m),slope(-m)];
