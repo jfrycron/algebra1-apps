@@ -93,30 +93,41 @@ let x1=X+18*Math.cos(lo),y1=Y-18*Math.sin(lo),x2=X+18*Math.cos(hi),y2=Y-18*Math.
 let path=right?'M'+x1+' '+y1+' L'+(x1+x2-X)+' '+(y1+y2-Y)+' L'+x2+' '+y2:'M'+x1+' '+y1+' A18 18 0 0 0 '+x2+' '+y2;
 extra+='<path d="'+path+'" fill="none" stroke="#475467" stroke-width="1.2"/><text x="'+(X+r*Math.cos(mid))+'" y="'+(Y-r*Math.sin(mid)+4)+'" text-anchor="middle" font-size="11" font-weight="bold" paint-order="stroke" stroke="white" stroke-width="3" fill="#26384e">'+label+'°</text>';
 }}}
-let handleX=210+19*2.5,handleY=210-19*(2.5*m+st.b);
-if(handleY<28||handleY>392){let run=Math.min(2.5,7/(Math.abs(m)||1));handleX=210+19*run;handleY=210-19*(run*m+st.b)}
-if(!locked)extra+='<circle data-handle="slope" cx="'+handleX+'" cy="'+handleY+'" r="12" fill="#b66a20" stroke="white" stroke-width="2.5" style="cursor:grab;touch-action:none"/>';
-if(target&&locked)extra+='<circle data-handle="intercept" cx="210" cy="'+(210-19*st.b)+'" r="12" fill="#b66a20" stroke="white" stroke-width="2.5" style="cursor:ns-resize;touch-action:none"/>';
+let run=st.handleRun??2.5;
+let handleX=210+19*run,handleY=210-19*(run*m+st.b);
+if(!locked)extra+='<circle data-handle="slope" cx="'+handleX+'" cy="'+handleY+'" r="6" fill="#b66a20" stroke="white" stroke-width="2" style="cursor:grab;touch-action:none"/>';
+if(target&&locked)extra+='<circle data-handle="intercept" cx="210" cy="'+(210-19*st.b)+'" r="6" fill="#b66a20" stroke="white" stroke-width="2" style="cursor:ns-resize;touch-action:none"/>';
 host.innerHTML=g.replace('</svg>',extra+'</svg>');
 $('exploreNext').hidden=!ok;
 document.body.classList.toggle('win',ok);
 }
 $('exploreNext').onclick=()=>go(page+1);
 let drag=null;
-host.onpointerdown=e=>{drag=e.target.dataset.handle;if(drag){host.setPointerCapture(e.pointerId);e.preventDefault()}};
+function pointerCoordinates(e){let svg=host.querySelector('svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;let z=pt.matrixTransform(svg.getScreenCTM().inverse());return {x:(z.x-210)/19,y:(210-z.y)/19}}
+host.onpointerdown=e=>{
+drag=e.target.dataset.handle;
+if(!drag)return;
+host.setPointerCapture(e.pointerId);e.preventDefault();
+if(drag==='slope'){let pos=pointerCoordinates(e);if(Math.abs(pos.x)>.15){st.handleRun=pos.x;st.m=(pos.y-st.b)/pos.x;draw()}}
+};
 host.onpointermove=e=>{
 if(!drag)return;
-let svg=host.querySelector('svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
-let z=pt.matrixTransform(svg.getScreenCTM().inverse()),x=(z.x-210)/19,y=(210-z.y)/19;
-if(drag==='intercept'){st.b=Math.max(-10,Math.min(10,Math.round(y)))}
+let {x,y}=pointerCoordinates(e);
+if(drag==='intercept'){st.b=Math.max(-10,Math.min(10,y))}
 else if(st.stage===1){
-let dx=x,dy=y-st.b;
-if(Math.abs(dx)<0.15)return;
-let proposed=Math.max(-20,Math.min(20,dy/dx));
+if(Math.abs(x)<0.15)return;
+st.handleRun=x;
+let proposed=Math.max(-20,Math.min(20,(y-st.b)/x));
 if(Math.abs(Math.atan(proposed)-Math.atan(desired))<=angleTolerance){
-st.m=desired;st.stage=2;drag=null;
+st.m=desired;st.stage=2;drag=null;delete st.handleRun;
 }else st.m=proposed;
 }
+draw();
+};
+host.onpointerup=host.onpointercancel=()=>{
+if(drag==='intercept'){st.b=Math.round(st.b);draw()}
+drag=null;
+};
 draw();
 };
 host.onpointerup=host.onpointercancel=()=>drag=null;
