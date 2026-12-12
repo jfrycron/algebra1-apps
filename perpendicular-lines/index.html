@@ -70,22 +70,22 @@ const target=page>=4,p=target?problems[page-4]:discovery[page],q=perp(p),st=stat
 if(st.m===undefined)st.m=st.n/st.d;
 if(!st.stage)st.stage=st.ok?2:1;
 states[page]=st;
-c.innerHTML='<div class="layout"><div class="panel practice-graph-panel"><div class="graph" id="liveGraph"></div></div><div class="question-column"><div class="panel question-card explore-card intercept-equation"><div class="question-text" id="explorePrompt"></div><div class="equation-box" id="exploreEquations" hidden><div class="eq blue">'+equation(p,p.a)+'</div><div class="eq orange" id="liveEq"></div></div><button id="exploreNext" class="next" hidden>Correct — Next Problem</button></div></div></div>';
+c.innerHTML='<div class="layout"><div class="panel practice-graph-panel"><div class="graph" id="liveGraph"></div></div><div class="question-column"><div class="panel question-card explore-card intercept-equation"><div class="question-text" id="explorePrompt"></div><div class="equation-box" id="exploreEquations" hidden><div class="eq blue">'+equation(p,p.a)+'</div><div class="eq orange" id="liveEq"></div></div><button id="exploreContinue" class="primary" hidden>Continue</button><button id="exploreNext" class="next" hidden>Correct — Next Problem</button></div></div></div>';
 const host=$('liveGraph'),desired=q.n/q.d,angleTolerance=2*Math.PI/180;
 function perpendicular(m){return Math.abs(Math.atan(m)-Math.atan(p.n/p.d))>0&&Math.abs(Math.atan(m)-Math.atan(desired))<1e-8}
 function draw(){
-let m=st.stage===2?desired:st.m,locked=st.stage===2,ok=locked&&(!target||Math.abs(m*p.x+st.b-p.y)<1e-8);
+let m=st.stage===2?desired:st.m,locked=st.stage===2,right=Math.abs(m-desired)<1e-8,ok=right&&(!target||locked&&Math.abs(m*p.x+st.b-p.y)<1e-8);
 st.ok=ok;
 $('explorePrompt').innerHTML=locked?(target?'Keep the orange line perpendicular. Drag its point up or down the y-axis until it passes through <b>('+p.x+', '+p.y+')</b>.':'You made perpendicular lines. Study their equations and slopes.'):(target?'First, rotate the orange line until it forms 90° angles with the blue line. Then you will move it through <b>('+p.x+', '+p.y+')</b>.':'Perpendicular lines intersect at 90° angles. Rotate the orange line until it is perpendicular to the blue line.');
-$('exploreEquations').hidden=!locked;
-if(locked)$('liveEq').innerHTML=equation(q,st.b);
+$('exploreEquations').hidden=!right;
+if(right)$('liveEq').innerHTML=equation(q,st.b);
 let g=graph(p,st.b,target,m),extra='',ref=p.n/p.d;
 if(Math.abs(m-ref)>1e-8){
 let x=(st.b-p.a)/(ref-m),y=ref*x+p.a;
 if(Math.abs(x)<=9&&Math.abs(y)<=9){
 let X=210+19*x,Y=210-19*y,A=Math.atan(ref),B=Math.atan(m);
 if(A<B)[A,B]=[B,A];
-let ang=(A-B)*180/Math.PI,right=locked;
+let ang=(A-B)*180/Math.PI;
 for(let j=0;j<4;j++){
 let lo=[B,A,B+Math.PI,A+Math.PI][j],hi=[A,B+Math.PI,A+Math.PI,B+2*Math.PI][j],mid=(lo+hi)/2,r=32,deg=j%2?180-ang:ang,label=right?'90':String(Math.round(deg));
 if(!right&&label==='90'){let precision=1;while(precision<8&&Number(deg.toFixed(precision))===90)precision++;label=deg.toFixed(precision)}
@@ -98,10 +98,12 @@ let handleX=210+19*run,handleY=210-19*(run*m+st.b);
 if(!locked)extra+='<circle data-handle="slope" cx="'+handleX+'" cy="'+handleY+'" r="6" fill="#b66a20" stroke="white" stroke-width="2" style="cursor:grab;touch-action:none"/>';
 if(target&&locked)extra+='<circle data-handle="intercept" cx="210" cy="'+(210-19*st.b)+'" r="6" fill="#b66a20" stroke="white" stroke-width="2" style="cursor:ns-resize;touch-action:none"/>';
 host.innerHTML=g.replace('</svg>',extra+'</svg>');
-$('exploreNext').hidden=!ok;
-document.body.classList.toggle('win',ok);
+$('exploreContinue').hidden=!(target&&!locked&&right);
+$('exploreNext').hidden=target?!ok:!right;
+document.body.classList.toggle('win',target?ok:right);
 }
 $('exploreNext').onclick=()=>go(page+1);
+$('exploreContinue').onclick=()=>{if(Math.abs(st.m-desired)<1e-8){st.stage=2;st.m=desired;delete st.handleRun;draw()}};
 let drag=null;
 function pointerCoordinates(e){let svg=host.querySelector('svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;let z=pt.matrixTransform(svg.getScreenCTM().inverse());return {x:(z.x-210)/19,y:(210-z.y)/19}}
 host.onpointerdown=e=>{
@@ -119,7 +121,7 @@ if(Math.abs(x)<0.15)return;
 st.handleRun=x;
 let proposed=Math.max(-20,Math.min(20,(y-st.b)/x));
 if(Math.abs(Math.atan(proposed)-Math.atan(desired))<=angleTolerance){
-st.m=desired;st.stage=2;drag=null;delete st.handleRun;
+st.m=desired;
 }else st.m=proposed;
 }
 draw();
