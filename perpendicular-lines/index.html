@@ -97,7 +97,7 @@ let m=st.stage===2?desired:st.m,locked=st.stage===2,right=Math.abs(m-desired)<1e
 st.ok=ok;
 $('explorePrompt').innerHTML=locked?(target?'Keep the orange line perpendicular. Drag its point up or down the y-axis until it passes through <b>('+p.x+', '+p.y+')</b>.':'You made perpendicular lines. Study their equations and slopes.'):(target?'First, rotate the orange line until it forms 90° angles with the blue line. Then you will move it through <b>('+p.x+', '+p.y+')</b>.':'Perpendicular lines intersect at 90° angles. Rotate the orange line until it is perpendicular to the blue line.');
 $('exploreEquations').hidden=!right;
-if(right)$('liveEq').innerHTML=equation(q,st.b);
+if(right)$('liveEq').innerHTML=equation(q,locked?Math.round(st.b*100)/100:st.b);
 let g=graph(p,st.b,target,m),extra='',ref=p.n/p.d;
 if(Math.abs(m-ref)>1e-8){
 let x=(st.b-p.a)/(ref-m),y=ref*x+p.a;
