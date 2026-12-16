@@ -8,7 +8,7 @@ const frac=(n,d)=>{let a=Math.abs(n),b=Math.abs(d);while(b){let t=a%b;a=b;b=t}le
 function signed(b){return b<0?' − '+fmt(-b):b>0?' + '+fmt(b):''}
 function parseNumber(s){s=s.trim().replace(/−/g,'-');if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/(?:\d+(?:\.\d+)?|\.\d+))?$/.test(s))return NaN;let [a,b]=s.split('/').map(Number);return b===undefined?a:b===0?NaN:a/b}
 function parseEquation(raw){let s=raw.replace(/\s/g,'').replace(/−/g,'-').replace(/×/g,'*').replace(/\*/g,'').replace(/\)x\(/g,')(').toLowerCase();const num='([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:\\/(?:\\d+(?:\\.\\d+)?|\\.\\d+))?)';
-let m=s.match(/^y([+-](?:\(?[0-9./]+\)?))?=([^()]*)\(x([+-].+)\)$/);
+let m=s.match(/^y([+-](?:\(?[0-9./]+\)?))?=(.*?)\(x([+-].+)\)$/);
 if(m){let y0=m[1]?-parseNumber(m[1].replace(/[()]/g,'')):0,sl=m[2],x0=parseNumber(m[3]);if(sl===''||sl==='+')sl='1';if(sl==='-')sl='-1';let slope=parseNumber(sl.replace(/^\((.*)\)$/,'$1'));if([y0,slope,x0].every(Number.isFinite))return {m:slope,b:y0+slope*x0};}
 m=s.match(/^y=([+-]?(?:(?:\d+(?:\.\d+)?|\.\d+)(?:\/(?:\d+(?:\.\d+)?|\.\d+))?)?)x([+-].+)?$/);
 if(m){let sl=m[1],b=m[2]?parseNumber(m[2]):0;if(sl===''||sl==='+')sl='1';if(sl==='-')sl='-1';let slope=parseNumber(sl);if([slope,b].every(Number.isFinite))return {m:slope,b};}
