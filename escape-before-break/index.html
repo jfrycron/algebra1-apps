@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Before Break</title>
+<style>
+:root{--ink:#12203a;--muted:#667085;--page:#f5f7fb;--blue:#2474e5;--blue-dark:#1459b9;--blue-soft:#eaf3ff;--red:#cf3f4f;--red-soft:#fff0f2;--green:#15805f;--green-soft:#e4f7ee}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--page);color:var(--ink);font-family:"Geist Sans","Avenir Next","Segoe UI",Arial,sans-serif;transition:background .35s}body.correct{background:var(--green-soft)}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:4px solid #76b5ff;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+.app-shell{position:relative;width:min(1360px,calc(100% - 24px));margin:auto;padding:8px 0 14px}
+.app-header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:70px}
+.app-header h1{margin:0;font-size:clamp(24px,3vw,38px);font-weight:900;letter-spacing:-.035em}
+.header-slot{display:flex;align-items:center;gap:8px}
+.quiet{border:1px solid #d7dce7;border-radius:999px;background:#eef2f7;padding:10px 15px;font-weight:700}
+.quiet:hover{background:#e1e7ef}
+.workspace{border:2px solid #d7dce7;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(16,24,40,.10);min-height:calc(100dvh - 100px);padding:clamp(12px,2.2vh,24px);display:grid;grid-template-columns:minmax(240px,1fr) minmax(300px,1.1fr);gap:clamp(18px,4vw,60px);align-items:center;position:relative}
+.lock-panel{display:grid;align-content:center;gap:clamp(12px,2vh,25px);text-align:center}
+.rounds{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.round{border:1px solid #d7dce7;border-radius:999px;background:#eef2f7;padding:10px 20px;font-weight:800}
+.round[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-dark)}
+.lock-icon{font-size:clamp(45px,8vh,90px);line-height:1}
+h2{font-size:clamp(27px,3.4vw,52px);line-height:1.1;margin:0;letter-spacing:-.04em}
+.instructions{color:var(--muted);font-size:clamp(14px,1.5vw,20px);margin:0}
+.code{display:flex;justify-content:center;gap:clamp(6px,1.1vw,16px);padding:8px;border:3px solid transparent;border-radius:14px}
+.digit{width:clamp(48px,7vw,92px);height:clamp(58px,9vh,108px);display:grid;place-items:center;border:2px solid #d7dce7;border-radius:13px;background:#f8fafc;font-size:clamp(29px,4.2vw,58px);font-weight:850;font-variant-numeric:tabular-nums}
+.code.incorrect{border:3px dashed #5b1020;background:repeating-linear-gradient(45deg,#f8fafc 0,#f8fafc 8px,#e5e7eb 8px,#e5e7eb 16px);box-shadow:0 0 0 3px rgba(91,16,32,.14)}
+.code.correct .digit{background:#e4f7ee;border-color:#15805f;color:#15805f}
+.workspace.workspace-incorrect{animation:workspaceShake .26s linear 1}
+@keyframes workspaceShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+.status{min-height:34px;font-weight:800;font-size:clamp(16px,2vw,25px);color:var(--muted)}
+.status.wrong{color:#a92335}.status.good{color:var(--green)}
+.pad-panel{width:min(100%,590px);margin:auto}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(7px,1.5vh,14px)}
+.key{border:2px solid #d7dce7;border-radius:16px;background:#f8fafc;box-shadow:0 3px 0 #d7dce7;min-height:clamp(63px,13vh,135px);font-size:clamp(34px,5.2vw,74px);font-weight:750;line-height:1}
+.key:hover{background:var(--blue-soft);border-color:#a9cdfc}.key:active{transform:translateY(2px);box-shadow:none}
+.key.utility{font-size:clamp(17px,2.2vw,28px)}
+.unlock{width:100%;margin-top:15px;border:0;border-radius:15px;background:var(--blue-dark);color:white;font-size:clamp(22px,3vw,36px);font-weight:850;min-height:clamp(55px,8vh,85px)}
+.celebration{position:absolute;inset:0;background:var(--green-soft);display:grid;place-items:center;border-radius:14px;padding:22px;overflow:hidden;z-index:4}
+.celebration[hidden]{display:none}
+.celebration-card{width:min(720px,100%);border:1px solid #b7e3d0;border-radius:28px;background:rgba(255,255,255,.96);box-shadow:0 24px 70px rgba(24,89,68,.13);padding:clamp(24px,5vh,48px);text-align:center;position:relative;z-index:1}
+.checkmark{display:grid;width:92px;height:92px;margin:0 auto 24px;place-items:center;border-radius:50%;background:var(--green);box-shadow:0 12px 28px rgba(21,128,95,.22);color:white;font-size:54px;font-weight:900}
+.celebration-card p{font-size:clamp(16px,2vw,24px);color:var(--muted)} .clue{border:2px solid #b7e3d0;background:#f4fcf8;padding:20px;border-radius:16px;margin-top:18px}.clue-label{font-weight:800;color:var(--green);font-size:16px;text-transform:uppercase;letter-spacing:.05em}.clue p{font-weight:800;color:var(--ink);font-size:clamp(22px,3.4vw,41px);line-height:1.2;margin:10px 0 0} dialog{width:min(620px,92vw);border:1px solid #d7dce7;border-radius:16px;padding:25px;color:var(--ink);box-shadow:0 20px 60px #12203a33}dialog::backdrop{background:#12203a88}dialog label{display:block;font-weight:700;margin:13px 0 6px}dialog input{font:inherit;width:100%;padding:12px;border:1px solid #aeb7c5;border-radius:8px}dialog .actions{margin-top:18px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.action{padding:15px 18px;border-radius:12px;border:2px solid #15805f;background:white;color:var(--green);font-weight:800;font-size:clamp(16px,2vw,23px)}.action.primary{background:var(--green);color:white}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-6%;left:var(--x);width:12px;height:22px;background:var(--c);border-radius:3px;animation:fall 1.7s var(--delay) ease-out forwards}@keyframes fall{to{transform:translate(var(--dx),115vh) rotate(280deg);opacity:.1}}
+@media(max-width:720px){.app-header{flex-wrap:wrap;padding-bottom:8px}.app-header h1{font-size:24px}.quiet{font-size:12px;padding:8px 10px}.workspace{grid-template-columns:1fr;gap:12px;min-height:0}.lock-panel{gap:8px}.lock-icon{display:none}.pad-panel{max-width:460px}.key{min-height:64px;font-size:40px}.digit{height:54px;width:56px}.round{padding:7px 13px}.status{min-height:24px}.unlock{min-height:52px}.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="app-shell">
+<header class="app-header"><h1>Escape Before Break</h1><div class="header-slot"><button class="quiet" id="reset">Reset</button><button class="quiet" id="full">Full screen</button></div></header>
+<section class="workspace" id="workspace">
+ <div class="lock-panel">
+  <div class="rounds" aria-label="Choose a lock"><button class="round" data-round="0" aria-pressed="true">Lock 1</button><button class="round" data-round="1" aria-pressed="false">Lock 2</button><button class="round" data-round="2" aria-pressed="false">Lock 3</button></div>
+  <div class="lock-icon" aria-hidden="true">🔒</div>
+  <h2 id="title">The Impostor</h2>
+  <p class="instructions">Enter your team’s four-digit code. Digits are hidden for privacy.</p>
+  <div class="code" id="code" aria-label="No digits entered"><div class="digit">–</div><div class="digit">–</div><div class="digit">–</div><div class="digit">–</div></div>
+  <div class="status" id="status" role="status" aria-live="polite">Ready to unlock</div>
+ </div>
+ <div class="pad-panel">
+  <div class="pad" id="pad"></div><button class="unlock" id="unlock" disabled>Unlock</button>
+ </div>
+ <div class="celebration" id="celebration" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="celebration-card"><div class="checkmark" aria-hidden="true">✓</div><h2 id="win-title">Lock opened!</h2><p id="win-message">Great work, team.</p><div class="clue"><div class="clue-label" id="clue-label">Clue 1</div><p id="clue-text"></p></div><div class="actions"><button class="action" id="another">Another team</button><button class="action primary" id="next">Next lock</button></div></div>
+ </div>
+</section>
+</main>
+
+<script>
+"use strict";
+const payload=[["x7kF+ZVLgmOFqTUjzeODVw==","c1GI3Vp17Omt3aly","3S7hCl4ZGiQ9XaKPlIz0dxl5P2KIuymyJmf4q1RMzf2VjnbipH89iVk="],["ni+Tucthkss26Y9WZttKFA==","0i0GJ1fBqDslXr2j","6vWCzg/BvnWd80UP07R5vtx8eUTlKynJjSla3cgl1LBGDQ=="],["VpV+ctT8LWjk7O16R06dNQ==","0/6bFGyRPre/p+7H","CPKAI7QsMwA/u4D7DSXRYc0nBHa1l7ATl9LK1kP41Eq/fNPsBH6xt644YoJI6nxVtUzm//RpeQ/I6seY7B124NghEa5P/a3JLOLRAhymWA=="]];
+const titles=["The Impostor","Crack the Equation","Think Backwards"];
+const $=id=>document.getElementById(id);
+const workspace=$("workspace"), display=$("code"), status=$("status"), celebration=$("celebration");
+const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decryptClue(lock,pin){const [salt,iv,ct]=payload[lock].map(decode64);const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"]);const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);return JSON.parse(new TextDecoder().decode(plain));}
+let round=0,code="",won=false,busy=false,generation=0;
+function feedback(message,style=""){status.textContent=message;status.className="status"+(style?" "+style:"");}
+function render(){
+ document.querySelectorAll(".digit").forEach((d,i)=>d.textContent=i<code.length?"•":"–");
+ display.setAttribute("aria-label",code.length+" of 4 digits entered");
+ $("unlock").disabled=code.length!==4||won||busy;
+ document.querySelectorAll(".round").forEach((b,i)=>b.setAttribute("aria-pressed",String(round===i)));
+ $("title").textContent=titles[round];
+}
+function clearFeedback(){display.classList.remove("incorrect","correct");workspace.classList.remove("workspace-incorrect");feedback("Ready to unlock");}
+function choose(i){generation++;busy=false;round=i;code="";won=false;celebration.hidden=true;$("clue-text").textContent="";$("clue-label").textContent="";document.body.classList.remove("correct");$("confetti").replaceChildren();clearFeedback();render();}
+function key(k){if(won||busy)return;clearFeedback();if(k==="Clear")code="";else if(k==="Backspace")code=code.slice(0,-1);else if(/^\d$/.test(k)&&code.length<4)code+=k;render();}
+function confetti(){
+ const colors=["#15805f","#2474e5","#e6ae20","#56c8a1","#7e63d4"];
+ $("confetti").replaceChildren();
+ for(let i=0;i<45;i++){const piece=document.createElement("i");piece.style.setProperty("--x",((i*37)%100)+"%");piece.style.setProperty("--c",colors[i%colors.length]);piece.style.setProperty("--delay",((i%7)*.07)+"s");piece.style.setProperty("--dx",((i%5-2)*75)+"px");$("confetti").append(piece);}
+}
+async function submit(){
+ if(code.length!==4||won||busy)return;
+ if(!globalThis.crypto?.subtle){feedback("Open this page in a modern browser over HTTPS.","wrong");return;}
+ busy=true;const token=++generation;const attempt=code;const lock=round;feedback("Checking code…");render();
+ let clue=null;try{clue=await decryptClue(lock,attempt);}catch{}
+ if(token!==generation)return;
+ busy=false;
+ if(clue){
+  won=true;display.classList.add("correct");feedback("Correct!","good");document.body.classList.add("correct");
+  $("win-title").textContent=round===2?"You escaped!":"Lock "+(round+1)+" opened!";
+  $("win-message").textContent=round===2?"You revealed the secret message.":"Write down your clue.";
+  $("clue-label").textContent=clue[0];$("clue-text").textContent=clue[1];
+  $("next").textContent=round===2?"Start again":"Next lock";celebration.hidden=false;confetti();render();$("next").focus();
+ }else{
+  display.classList.add("incorrect");feedback("Incorrect code. Check your work!","wrong");
+  workspace.classList.remove("workspace-incorrect");void workspace.offsetWidth;workspace.classList.add("workspace-incorrect");render();
+ }
+}
+["1","2","3","4","5","6","7","8","9","Clear","0","Backspace"].forEach(k=>{const b=document.createElement("button");b.type="button";b.className="key"+(k.length>1?" utility":"");b.textContent=k==="Backspace"?"⌫":k;b.setAttribute("aria-label",k);b.addEventListener("click",()=>key(k));$("pad").append(b);});
+document.querySelectorAll(".round").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.round))));
+$("unlock").addEventListener("click",submit);$("next").addEventListener("click",()=>choose(round===2?0:round+1));$("another").addEventListener("click",()=>choose(round));$("reset").addEventListener("click",()=>choose(round));
+$("full").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else feedback("Use your browser’s full screen option.");}catch{feedback("Use your browser’s full screen option.");}});
+document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen";});
+document.addEventListener("keydown",e=>{if(won||busy)return;if(/^\d$/.test(e.key)||e.key==="Backspace"||e.key==="Delete"||e.key==="Escape"){e.preventDefault();key(e.key==="Delete"||e.key==="Escape"?"Clear":e.key);}else if(e.key==="Enter"&&code.length===4){e.preventDefault();submit();}});
+choose(0);
+</script>
+</body>
+</html>
