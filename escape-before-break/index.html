@@ -17,6 +17,7 @@
 .lock-panel{display:grid;align-content:center;gap:clamp(12px,2vh,25px);text-align:center}
 .rounds{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .round{border:1px solid #d7dce7;border-radius:999px;background:#eef2f7;padding:10px 20px;font-weight:800}
+.round:disabled{opacity:.5}.round:disabled[aria-label$=", opened"]{opacity:1;background:var(--green-soft);border-color:#b7e3d0;color:var(--green)}
 .round[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-dark)}
 .lock-icon{font-size:clamp(45px,8vh,90px);line-height:1}
 h2{font-size:clamp(27px,3.4vw,52px);line-height:1.1;margin:0;letter-spacing:-.04em}
@@ -48,10 +49,10 @@ h2{font-size:clamp(27px,3.4vw,52px);line-height:1.1;margin:0;letter-spacing:-.04
 </head>
 <body>
 <main class="app-shell">
-<header class="app-header"><h1>Escape Before Break</h1><div class="header-slot"><button class="quiet" id="reset">Reset</button><button class="quiet" id="full">Full screen</button></div></header>
+<header class="app-header"><h1>Escape Before Break</h1><div class="header-slot"><button class="quiet" id="reset">Start over</button><button class="quiet" id="full">Full screen</button></div></header>
 <section class="workspace" id="workspace">
  <div class="lock-panel">
-  <div class="rounds" aria-label="Choose a lock"><button class="round" data-round="0" aria-pressed="true">Lock 1</button><button class="round" data-round="1" aria-pressed="false">Lock 2</button><button class="round" data-round="2" aria-pressed="false">Lock 3</button></div>
+  <div class="rounds" aria-label="Lock progress"><button class="round" data-round="0" aria-pressed="true">Lock 1</button><button class="round" data-round="1" aria-pressed="false" disabled>Lock 2</button><button class="round" data-round="2" aria-pressed="false" disabled>Lock 3</button></div>
   <div class="lock-icon" aria-hidden="true">🔒</div>
   <h2 id="title">The Impostor</h2>
   <p class="instructions">Enter your team’s four-digit code. Digits are hidden for privacy.</p>
@@ -76,17 +77,22 @@ const $=id=>document.getElementById(id);
 const workspace=$("workspace"), display=$("code"), status=$("status"), celebration=$("celebration");
 const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function decryptClue(lock,pin){const [salt,iv,ct]=payload[lock].map(decode64);const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"]);const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);return JSON.parse(new TextDecoder().decode(plain));}
-let round=0,code="",won=false,busy=false,generation=0;
+let round=0,cleared=0,code="",won=false,busy=false,generation=0;
 function feedback(message,style=""){status.textContent=message;status.className="status"+(style?" "+style:"");}
 function render(){
  document.querySelectorAll(".digit").forEach((d,i)=>d.textContent=i<code.length?"•":"–");
  display.setAttribute("aria-label",code.length+" of 4 digits entered");
  $("unlock").disabled=code.length!==4||won||busy;
- document.querySelectorAll(".round").forEach((b,i)=>b.setAttribute("aria-pressed",String(round===i)));
+ document.querySelectorAll(".round").forEach((b,i)=>{
+  b.disabled=i!==round||won;
+  b.setAttribute("aria-pressed",String(round===i));
+  b.textContent="Lock "+(i+1)+(i<cleared?" ✓":"");
+  b.setAttribute("aria-label","Lock "+(i+1)+(i<cleared?", opened":i>round?", locked until the previous lock is opened":", current"));
+ });
  $("title").textContent=titles[round];
 }
 function clearFeedback(){display.classList.remove("incorrect","correct");workspace.classList.remove("workspace-incorrect");feedback("Ready to unlock");}
-function choose(i){generation++;busy=false;round=i;code="";won=false;celebration.hidden=true;$("clue-text").textContent="";$("clue-label").textContent="";document.body.classList.remove("correct");$("confetti").replaceChildren();clearFeedback();render();}
+function choose(i){if(i!==cleared||i<0||i>=titles.length)return;generation++;busy=false;round=i;code="";won=false;celebration.hidden=true;$("clue-text").textContent="";$("clue-label").textContent="";document.body.classList.remove("correct");$("confetti").replaceChildren();clearFeedback();render();}
 function key(k){if(won||busy)return;clearFeedback();if(k==="Clear")code="";else if(k==="Backspace")code=code.slice(0,-1);else if(/^\d$/.test(k)&&code.length<4)code+=k;render();}
 function confetti(){
  const colors=["#15805f","#2474e5","#e6ae20","#56c8a1","#7e63d4"];
@@ -101,7 +107,7 @@ async function submit(){
  if(token!==generation)return;
  busy=false;
  if(clue){
-  won=true;display.classList.add("correct");feedback("Correct!","good");document.body.classList.add("correct");
+  won=true;cleared=round+1;display.classList.add("correct");feedback("Correct!","good");document.body.classList.add("correct");
   $("win-title").textContent=round===2?"You escaped!":"Lock "+(round+1)+" opened!";
   $("win-message").textContent=round===2?"You revealed the secret message.":"Write down your clue.";
   $("clue-label").textContent=clue[0];$("clue-text").textContent=clue[1];
@@ -113,7 +119,11 @@ async function submit(){
 }
 ["1","2","3","4","5","6","7","8","9","Clear","0","Backspace"].forEach(k=>{const b=document.createElement("button");b.type="button";b.className="key"+(k.length>1?" utility":"");b.textContent=k==="Backspace"?"⌫":k;b.setAttribute("aria-label",k);b.addEventListener("click",()=>key(k));$("pad").append(b);});
 document.querySelectorAll(".round").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.round))));
-$("unlock").addEventListener("click",submit);$("next").addEventListener("click",()=>choose(round===2?0:round+1));$("another").addEventListener("click",()=>choose(round));$("reset").addEventListener("click",()=>choose(round));
+function startOver(){cleared=0;choose(0);}
+$("unlock").addEventListener("click",submit);
+$("next").addEventListener("click",()=>{if(!won)return;if(cleared===titles.length)startOver();else choose(cleared);});
+$("another").addEventListener("click",startOver);
+$("reset").addEventListener("click",startOver);
 $("full").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else feedback("Use your browser’s full screen option.");}catch{feedback("Use your browser’s full screen option.");}});
 document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen";});
 document.addEventListener("keydown",e=>{if(won||busy)return;if(/^\d$/.test(e.key)||e.key==="Backspace"||e.key==="Delete"||e.key==="Escape"){e.preventDefault();key(e.key==="Delete"||e.key==="Escape"?"Clear":e.key);}else if(e.key==="Enter"&&code.length===4){e.preventDefault();submit();}});
