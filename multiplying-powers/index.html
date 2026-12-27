@@ -310,10 +310,10 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 #row .lifted{opacity:.2}
 .exercise .math .tile.ghost{position:fixed;pointer-events:none;z-index:2000;opacity:1;transform:scale(1.10);background:#fff;border-radius:9px;box-shadow:0 0 0 5px white,0 10px 23px 5px #14294738,0 2px 6px 5px #14294712}
 
-.exercise:has(.guide),.exercise.guided{gap:clamp(30px,5vh,58px)}
-.exercise.guided h2{margin-bottom:64px}
-.guide{position:absolute;left:0;bottom:100%;width:100%;height:74px;color:#185fbd;pointer-events:none;user-select:none;font:italic 600 22px/27px 'Segoe Print','Bradley Hand','Comic Sans MS',Georgia,serif;animation:point 2s ease-in-out infinite}
-.guide>span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+
+@media(max-width:980px){.exercise.guided .math{margin-bottom:35px}}
+.guide{position:absolute;left:0;top:100%;width:100%;height:56px;color:#185fbd;pointer-events:none;user-select:none;font:italic 600 22px/27px 'Segoe Print','Bradley Hand','Comic Sans MS',Georgia,serif;animation:point 2s ease-in-out infinite}
+.guide>span{position:absolute;top:26px;transform:translateX(-50%);white-space:nowrap}
 .guide svg{position:absolute;left:0;top:0;width:100%;height:74px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @keyframes point{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.guide{animation:none}}
@@ -347,12 +347,16 @@ function guide(key,source,target=source){
   let area=math.getBoundingClientRect(),from=source.getBoundingClientRect(),dest=target.getBoundingClientRect(),label=tip.firstChild
   let x=from.left-area.left+from.width/2,y=dest.left-area.left+dest.width/2
   const half=label.offsetWidth/2
-  let center=Math.max(half+24-area.left,Math.min(innerWidth-24-area.left-half,x+(dragging?12:38)))
+  let center=Math.max(half+30-area.left,Math.min(dragging?18:-half-26,innerWidth/2-area.left-half-178))
   label.style.left=center+'px'
-  let paths=tip.querySelectorAll('path')
+  const paths=tip.querySelectorAll('path')
   let end=dragging?y-dest.width*.52:y
-  paths[0].setAttribute('d',dragging?'M '+x+' 29 C '+(x-14)+' 65 '+(end+20)+' 8 '+end+' 67':'M '+center+' 29 Q '+(end-10)+' 35 '+end+' 67')
-  paths[1].setAttribute('d','M '+(end-10)+' 56 L '+end+' 67 L '+(end+8)+' 55')
+  const start=center+half+7
+  const top=dest.bottom-area.bottom+6
+  const curve=dragging?'M '+x+' '+(from.bottom-area.bottom+6)+' C '+x+' 60 '+end+' 57 '+end+' '+top:'M '+start+' 40 Q '+end+' 43 '+end+' '+top
+  paths[0].setAttribute('d',curve)
+  paths[1].setAttribute('d','M '+(end-8)+' '+(top+11)+' L '+end+' '+top+' L '+(end+8)+' '+(top+11))
+  if(dragging&&start<end-18)paths[1].setAttribute('d',paths[1].getAttribute('d')+' M '+start+' 40 Q '+(end-18)+' 40 '+(end-8)+' 25')
  }
  position()
  tip.reposition=position
