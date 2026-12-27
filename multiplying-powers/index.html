@@ -314,6 +314,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 @media(max-width:980px){.exercise.guided .math{margin-bottom:35px}}
 .guide{position:absolute;left:0;top:100%;width:100%;height:56px;color:#185fbd;pointer-events:none;user-select:none;font:italic 600 22px/27px 'Segoe Print','Bradley Hand','Comic Sans MS',Georgia,serif;animation:point 2s ease-in-out infinite}
 .guide>span{position:absolute;top:26px;transform:translateX(-50%);white-space:nowrap}
+.guide[data-hint="drag"]>span{top:16px}
 .guide svg{position:absolute;left:0;top:0;width:100%;height:74px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @keyframes point{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.guide{animation:none}}
@@ -349,13 +350,13 @@ function guide(key,source,target=source){
   let center=Math.max(half+30-area.left,Math.min(dragging?18:-half-26,innerWidth/2-area.left-half-178))
   label.style.left=center+'px'
   const paths=tip.querySelectorAll('path')
-  let end=dragging?y-dest.width*.52:y
+  const end=from.left-area.left+from.width*.32
   const start=center+half+7
-  const top=dest.bottom-area.bottom+6
-  const curve=dragging?'M '+x+' '+(from.bottom-area.bottom+6)+' C '+x+' 60 '+end+' 57 '+end+' '+top:'M '+start+' 40 Q '+end+' 43 '+end+' '+top
+  const top=Math.max(0,from.bottom-area.bottom+4)
+  const level=dragging?30:40
+  const curve='M '+start+' '+level+' C '+(start+(end-start)*.44)+' '+level+' '+end+' '+(level+8)+' '+end+' '+top
   paths[0].setAttribute('d',curve)
-  paths[1].setAttribute('d','M '+(end-8)+' '+(top+11)+' L '+end+' '+top+' L '+(end+8)+' '+(top+11))
-  if(dragging&&start<end-18)paths[1].setAttribute('d',paths[1].getAttribute('d')+' M '+start+' 40 Q '+(end-18)+' 40 '+(end-8)+' 25')
+  paths[1].setAttribute('d','M '+(end-7)+' '+(top+10)+' L '+end+' '+top+' L '+(end+7)+' '+(top+10))
  }
  position()
  tip.reposition=position
@@ -452,7 +453,7 @@ if(err){fail(task==='Three ways'?'Check the marked pairs for repeats and totals.
 }
 if(i===1||i===20)w.querySelector('.exercise').classList.add('guided')
 if(i===1)guide('click',w.querySelector('.power'))
-if(i===20){const tiles=w.querySelectorAll('.tile');guide('drag',tiles[2],tiles[1])}
+if(i===20){const tiles=w.querySelectorAll('.tile');guide('drag',tiles[2])}
 if(s.ok)success();else inputs[0]?.focus({preventScroll:true})
 }
 function generate(){let r=n=>Math.floor(Math.random()*n),es=Array.from({length:2+r(3)},()=>2+r(Math.random()<.25?39:3));if(mode==='Missing exponent'||mode==='Mixed'&&r(2))es[r(es.length)]*=-1;return ['xamy'[r(4)],...es]}
