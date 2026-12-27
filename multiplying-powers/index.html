@@ -1,0 +1,663 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Multiplying Powers</title><style>:root {
+  --ink: #12203a;
+  --muted: #667085;
+  --page: #f5f7fb;
+  --blue: #2474e5;
+  --blue-dark: #1459b9;
+  --blue-soft: #eaf3ff;
+  --red: #cf3f4f;
+  --red-soft: #fff0f2;
+  --green: #15805f;
+  --green-soft: #e4f7ee;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family:
+    var(--font-geist-sans), "Avenir Next", "Segoe UI", Arial, sans-serif;
+}
+button,
+input {
+  font: inherit;
+}
+.app-shell {
+  position: relative;
+  width: min(1360px, calc(100% - 24px));
+  margin: auto;
+  padding: 8px 0 14px;
+}
+.app-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  align-items: center;
+  gap: 16px;
+  min-height: 78px;
+}
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.35vw, 34px);
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+.title-group {
+  min-width: 0;
+}
+.title-group p {
+  margin: 8px 0 6px;
+  color: var(--muted);
+  font-size: clamp(0.8rem, 1.05vw, 0.96rem);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.header-slot {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+}
+.nav-pill {
+  width: 190px;
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  align-items: center;
+  border: 1px solid #d7dce7;
+  border-radius: 999px;
+  background: #eef2f7;
+  padding: 4px 5px;
+  color: #475467;
+  font-weight: 850;
+}
+.nav-pill span {
+  text-align: center;
+  font-size: 0.88rem;
+}
+.nav-pill button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #344054;
+  line-height: 1;
+  cursor: pointer;
+}
+.nav-pill button svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.nav-pill button svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav-pill button:hover:not(:disabled) {
+  background: #dbe3ed;
+}
+.nav-pill button:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+.workspace {
+  border: 2px solid #d7dce7;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.1);
+  height: calc(100vh - 100px);
+  min-height: 590px;
+  max-height: 790px;
+  overflow: hidden;
+}
+.workspace.workspace-incorrect { animation: workspaceShake .26s linear 1; }
+
+@keyframes workspaceShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-3px); }
+}
+
+.inequality.inequality-incorrect {
+  border: 3px dashed #5b1020;
+  background: repeating-linear-gradient(45deg, #f8fafc 0, #f8fafc 8px, #e5e7eb 8px, #e5e7eb 16px);
+  box-shadow: 0 0 0 3px rgba(91, 16, 32, .14);
+}
+.celebration {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.95) 0 4px, transparent 5px),
+    radial-gradient(circle at 88% 22%, rgba(36,116,229,.17) 0 7px, transparent 8px),
+    radial-gradient(circle at 78% 82%, rgba(21,128,95,.17) 0 6px, transparent 7px),
+    var(--green-soft);
+  background-size: 110px 110px, 170px 170px, 140px 140px, auto;
+  padding: 28px;
+}
+
+.celebration-card {
+  width: min(720px, 100%);
+  border: 1px solid #b7e3d0;
+  border-radius: 28px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 24px 70px rgba(24, 89, 68, .13);
+  padding: 48px;
+  text-align: center;
+  animation: arrive .55s cubic-bezier(.2,.8,.2,1);
+}
+
+.checkmark {
+  display: grid;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 12px 28px rgba(21,128,95,.22);
+  color: white;
+  font-size: 54px;
+  font-weight: 900;
+}
+
+.celebration h1 {
+  margin-bottom: 12px;
+  font-size: clamp(34px, 6vw, 54px);
+  letter-spacing: -.04em;
+}
+:root{--font-geist-sans:Geist}
+button,select{cursor:pointer;color:inherit;background:white;border:1px solid #cbd6e6;border-radius:12px;padding:12px 20px;font-weight:650;font-size:16px}
+button:hover{background:#eef5ff}
+.primary{background:var(--blue-dark);color:white;border:none;min-width:132px}
+.primary:hover{background:#104998}
+.nav-pill select{background:transparent;border:none;padding:0;width:100%;text-align:center;font-size:14px}
+.nav-pill button{font-size:26px}
+.workspace{display:flex;flex-direction:column;text-align:center;min-height:510px;overflow:auto}
+section{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 12px;gap:28px}
+h2{font-size:clamp(23px,3vw,38px);letter-spacing:-.035em;margin:0}
+.tag{font-weight:bold;font-size:13px;letter-spacing:2px;color:var(--blue-dark);text-transform:uppercase}
+footer{border-top:1px solid #e3e9f2;display:flex;gap:10px;align-items:center;padding:16px 22px;flex-wrap:wrap}
+footer button:last-child{margin-left:auto}
+.math{font:clamp(34px,5.4vw,74px) Georgia,serif;display:flex;justify-content:center;align-items:center;gap:.16em;flex-wrap:wrap;max-width:100%}
+sup{font-size:.56em}
+.blue,.c0{color:#1962cb}
+.purple,.c1{color:#8242bd}
+.c2{color:#007969}
+.c3{color:#aa5019}
+input{width:2.25em;border:2px solid #88a9db;border-radius:9px;color:var(--ink);text-align:center;background:#f7faff;font:600 1em Arial;padding:4px}
+output{min-height:24px;font-weight:bold;color:var(--green)}
+output.bad{color:#a92335}
+.demo{font:clamp(38px,8.4vw,110px) Georgia;position:relative;white-space:nowrap;margin:28px 0}
+.demo span{display:inline-block}
+.demo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+p{font-size:clamp(17px,2vw,24px);margin:0;line-height:1.5}
+#caption{max-width:760px}
+#caption div{font-size:.86em;margin-top:10px}
+progress{width:min(26vw,270px);accent-color:var(--blue);height:8px}
+textarea{width:min(650px,95%);font:20px Arial;padding:14px;border-radius:12px;border:2px solid #cad7ea}
+.choice{font-size:22px;margin:5px}
+.good{background:var(--green-soft);color:var(--green)}
+body.done{background:var(--green-soft)}
+@media(max-width:650px){.app-header{grid-template-columns:1fr 130px;gap:4px}.nav-pill{width:130px;grid-template-columns:24px 1fr 24px}.nav-pill select{font-size:12px}.app-header h1{font-size:20px}footer{padding:10px;gap:6px}button,select{padding:10px;font-size:14px}.primary{min-width:92px}section{gap:20px}.math{font-size:30px}progress{display:none}.demo{font-size:9vw}}
+.app-header{grid-template-columns:1fr auto}
+.app-header .nav-pill{display:flex;gap:20px;width:auto;background:none;border:0;padding:0}
+.app-header .nav-pill button{width:72px;height:50px;background:white;border:1px solid #b9c3d1;border-radius:6px;font-size:20px;font-weight:500;color:#102141}
+.app-header #next{width:122px}
+.app-header #jump{width:80px;font-size:20px;font-weight:500;white-space:nowrap}
+body.done{background:#39d67b}
+body{transition:background .4s}
+.power,.power:hover,.tile{border:0;background:none;box-shadow:none;padding:.07em;color:var(--ink)}
+.math,.choice{position:relative}
+.tick{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#148746;color:white;width:30px;height:30px;border-radius:50%;font:bold 21px/30px Arial}
+.math{max-width:calc(100% - 76px);font-size:clamp(30px,4.9vw,68px)}
+#row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5em}
+.tile{position:relative;user-select:none;cursor:grab;touch-action:none}
+.tile input{user-select:text;touch-action:auto}
+.tile.c0{color:#1962cb}.tile.c1{color:#8242bd}
+.tile+.tile:before{content:'·';position:absolute;right:calc(100% + .13em);top:50%;transform:translateY(-50%);color:var(--ink)}
+.ghost{position:fixed;pointer-events:none;background:white;z-index:100;opacity:.9}
+.film{gap:clamp(32px,5.2vh,55px)}
+.line{font:clamp(34px,min(6vw,7vh),78px) Georgia;white-space:nowrap}
+.line span{display:inline-block;position:relative}
+.film p{font-size:clamp(16px,1.6vw,22px)}
+#rule{font-weight:600;max-width:770px}
+[hidden]{display:none!important}
+@media(max-width:700px){.app-header .nav-pill{gap:5px}.app-header .nav-pill button{width:36px;height:40px;font-size:16px}.app-header #next{width:68px}.app-header #jump{width:58px;font-size:14px}.math{font-size:28px}.film{gap:20px}.choice{font-size:18px}.line{font-size:8vw}}
+.choice{margin:8px 23px}
+.choice .tick{left:calc(100% + 5px)}
+.line span[style*="opacity: 0;"],.film p[style*="opacity: 0;"]{visibility:hidden}
+.line{position:relative;display:inline-block}
+.line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.power,.power:hover,.tile,.tile:hover{font:inherit;appearance:none;background:transparent;border:none;box-shadow:none;border-radius:0}
+.power:hover,.tile:hover{color:#1459b9}
+.app-header .nav-pill button{white-space:nowrap;gap:8px;padding:0 8px}
+.app-header .nav-pill #next{font-size:24px}
+.app-header .nav-pill button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;min-height:50px;padding:0 20px;border:1px solid #b9c3d1;border-radius:6px;background:#fff;color:#102141;font-size:20px;font-weight:500;line-height:1}
+.app-header .nav-pill #prev{width:72px;min-width:72px}.app-header .nav-pill #next{width:122px;min-width:122px;font-size:20px}
+.app-header .nav-pill #jump{display:block;width:80px;min-width:80px;text-align:center;font-size:20px;font-weight:500;white-space:nowrap}
+.app-header .nav-pill button:disabled{opacity:.38}.app-header .nav-pill button:hover:not(:disabled){background:#eaf2ff;color:#12396f}
+.workspace{position:relative;max-height:960px}
+.exercise{gap:clamp(32px,7vh,76px);padding:32px 14px}
+.exercise .math{font-size:clamp(32px,5.7vw,82px);min-height:1.45em}
+.exercise .math{font-variant-numeric:lining-nums}
+.exercise .math:has(+.math),.exercise .math+.math{font-size:clamp(28px,4.5vw,60px)}
+.exercise:has(.math+.math){gap:18px}
+.actions{display:flex;justify-content:center;align-items:center;gap:14px;position:relative;flex-wrap:wrap}
+.actions output{position:absolute;top:calc(100% + 10px);width:min(90vw,500px)}
+#action{min-width:180px;min-height:54px;font-size:20px}
+.done #action{background:#117554}
+.stats{align-self:flex-end;margin:18px 22px 0;display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+.stats b{color:#1459b9;background:#edf5ff;border-radius:24px;padding:12px 18px;font-size:18px}
+.film{gap:0;justify-content:space-evenly;padding:8px 12px}
+.line{font-size:clamp(44px,min(9vw,10vh),104px);line-height:1.04}
+.line sup{line-height:0}
+.film article{padding-top:clamp(14px,3vh,34px)}
+.film article:first-child{padding-top:4px}
+.film article p{font-size:clamp(16px,2.35vh,23px);line-height:1.22}
+#rule{font-size:clamp(20px,min(2.4vw,3.25vh),34px);padding:12px 24px;border:2px solid #aacaf7;background:#f0f6ff;border-radius:20px;max-width:1020px;line-height:1.24;margin-top:14px;white-space:pre-line}
+@media(max-width:700px){.app-header .nav-pill #prev{width:42px;min-width:42px}.app-header .nav-pill #next{width:82px;min-width:82px;font-size:16px}.app-header .nav-pill button{padding:0 6px;gap:4px}.app-header .nav-pill #jump{width:60px;min-width:60px;font-size:15px}.app-header{grid-template-columns:1fr;gap:6px;padding-bottom:6px}.header-slot{grid-row:1;grid-column:1}.title-group{grid-row:1;grid-column:1}.title-group h1{max-width:calc(100% - 202px)}.title-group p{margin-top:16px}.header-slot{align-self:start;pointer-events:none}.nav-pill{pointer-events:auto}.line{font-size:9vw}.stats{margin:10px;gap:6px}.stats b,.stats select{font-size:14px;padding:8px}.exercise{padding-bottom:55px}.exercise .math{font-size:30px}}
+.exercise .power,.exercise .tile,.exercise .power:hover,.exercise .tile:hover,.ghost{color:#151b26}
+.slidePower{position:relative;display:inline-block;white-space:nowrap;flex:none;line-height:1.16;user-select:none}
+.slidePower .origin,.slidePower .exponent,.slidePower .copy,.slidePower .times{display:inline-block;white-space:nowrap;vertical-align:baseline}
+.slidePower>*{pointer-events:none}.slidePower .origin{width:max-content}.slidePower .copy[style*="opacity: 0;"]{visibility:hidden}
+.slidePower .times{width:.48em;text-align:center}
+.slidePower .trace{position:absolute;bottom:.045em;left:.07em;height:clamp(2px,.04em,3px);border-radius:4px;background:var(--line-ink);pointer-events:none}
+.slidePower .exponent sup{line-height:0}
+.slidePower:focus-visible{outline:2px dashed #5876a0;outline-offset:4px}
+.exercise .math:has(.slidePower){font-size:min(82px,5.7vw,var(--fit,82px))}
+@media(max-width:760px){.exercise .math:has(.slidePower){font-size:min(37px,8vw,var(--fit,37px))}}
+
+.exercise .math input{font:inherit;line-height:1.15;text-align:left;padding:4px 2px;width:1.95em}
+.exercise .math .printed{display:inline-block;width:0;white-space:nowrap;position:relative;left:4px;vertical-align:baseline}
+.exercise .math{flex-shrink:0}
+.exercise .actions{min-height:54px}
+.exercise #action{width:min(300px,80vw)}
+.workspace:has(.slidePower){overflow-x:clip}
+.exercise .math{column-gap:.28em;row-gap:.2em}
+.exercise .math sup,.film .line sup{position:relative;top:-.13em;margin-left:.18em}
+.exercise .math .exponent sup{margin-left:0;left:.18em}
+.exercise .math sup:has(input){margin-left:.23em}
+.slidePower .times{width:.67em}
+#row{column-gap:.76em;row-gap:.18em}
+.tile+.tile:before{right:calc(100% + .25em)}
+.film{gap:clamp(7px,1.1vh,14px);justify-content:center;padding:10px 16px}
+.film article,.film article:first-child{width:min(100%,1020px);border:1.5px solid #d6dee9;border-radius:18px;background:white;padding:clamp(6px,1.2vh,15px) 8px}
+.film .line{font-size:clamp(40px,min(9vw,calc(13vh - 32px)),103px)}
+.film article p{margin-top:clamp(9px,1.55vh,19px)}
+.film #rule{margin:0;width:min(100%,1020px);padding:clamp(7px,1.2vh,13px) 12px;min-height:3.4em;display:grid;place-items:center}
+.film+footer{flex-shrink:0}
+@media(max-height:750px){.film{gap:6px;padding-block:6px}.film article,.film article:first-child{padding-block:5px}.film article p{margin-top:8px;font-size:16px}.film #rule{font-size:20px;padding-block:5px}.film+footer{padding-block:8px}}
+@media(max-width:700px){.film{padding-inline:6px}.film .line{font-size:9vw}.film article p{font-size:15px}.film #rule{font-size:18px}}
+
+body.dragging,body.dragging *{cursor:grabbing!important}
+#row .lifted{opacity:.2}
+.exercise .math .tile.ghost{position:fixed;pointer-events:none;z-index:2000;opacity:1;transform:scale(1.10);background:#fff;border-radius:9px;box-shadow:0 0 0 5px white,0 10px 23px 5px #14294738,0 2px 6px 5px #14294712}
+
+.exercise:has(.guide),.exercise.guided{gap:clamp(30px,5vh,58px)}
+.exercise.guided h2{margin-bottom:64px}
+.guide{position:absolute;left:0;bottom:100%;width:100%;height:74px;color:#185fbd;pointer-events:none;user-select:none;font:italic 600 22px/27px 'Segoe Print','Bradley Hand','Comic Sans MS',Georgia,serif;animation:point 2s ease-in-out infinite}
+.guide>span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.guide svg{position:absolute;left:0;top:0;width:100%;height:74px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes point{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.guide{animation:none}}
+@media(max-width:600px){.guide{font-size:17px}}
+</style>
+<main class=app-shell><header class=app-header><div class=title-group><h1>Multiplying Powers</h1><p id=hint></p></div><div class=header-slot><div class=nav-pill><button aria-label=Previous id=prev><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span id=jump></span><button aria-label="Next screen" id=next>Next <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></header><div class=workspace id=work></div></main>
+<script>const $=id=>document.getElementById(id), w=$('work'), jump=$('jump')
+const pages=['Watch',['x',3,2],['x',4,3],['x',2,6],['a',2,3,4],['m',3,2,2,3],['x',3,1,4],['7',3,2],'Count',['x',3,-5],['x',-5,6],['x',3,-4,5],['a',-6,2,3,4],['x',43,28],['x',32,-53],['x',-57,67],['m',23,17,35],['x',12,-23,38,27],'Three ways','Grouped','Move','Move again','Independent','Implicit','Reverse','Large','Balance','Practice']
+let i=0,frame,mode='Mixed',score=0,attempts=0,random,states={},s
+const last=pages.length-1
+const seenHints=new Set()
+function seenHint(key){
+ try{return seenHints.has(key)||sessionStorage.getItem('powers-hint-'+key)==='yes'}catch{return seenHints.has(key)}
+}
+function clearHint(key){
+ seenHints.add(key)
+ try{sessionStorage.setItem('powers-hint-'+key,'yes')}catch{}
+ w.querySelector('.guide')?.remove()
+}
+function guide(key,source,target=source){
+ if(!source||!target||seenHint(key)||s.ok)return
+ w.querySelector('.guide')?.remove()
+ let math=source.closest('.math'),tip=document.createElement('span')
+ const dragging=key==='drag'
+ tip.className='guide'
+ tip.dataset.hint=key
+ tip.innerHTML='<span>'+(dragging?'Drag me!':key==='click'?'Click me!':'Click again to collapse!')+'</span><svg aria-hidden="true"><path/><path/></svg>'
+ math.append(tip)
+ function position(){
+  if(!tip.isConnected)return
+  let area=math.getBoundingClientRect(),from=source.getBoundingClientRect(),dest=target.getBoundingClientRect(),label=tip.firstChild
+  let x=from.left-area.left+from.width/2,y=dest.left-area.left+dest.width/2
+  const half=label.offsetWidth/2
+  let center=Math.max(half+24-area.left,Math.min(innerWidth-24-area.left-half,x+(dragging?12:38)))
+  label.style.left=center+'px'
+  let paths=tip.querySelectorAll('path')
+  let end=dragging?y-dest.width*.52:y
+  paths[0].setAttribute('d',dragging?'M '+x+' 29 C '+(x-14)+' 65 '+(end+20)+' 8 '+end+' 67':'M '+center+' 29 Q '+(end-10)+' 35 '+end+' 67')
+  paths[1].setAttribute('d','M '+(end-10)+' 56 L '+end+' 67 L '+(end+8)+' 55')
+ }
+ position()
+ tip.reposition=position
+}
+window.addEventListener('resize',()=>w.querySelector('.guide')?.reposition())
+
+function go(n){
+cancelAnimationFrame(frame);i=n;s=states[i]??={};document.body.className=s.ok?'done':''
+jump.textContent=(i+1)+' of '+pages.length
+$('prev').disabled=!i;$('next').disabled=i===last
+w.className='workspace'
+if(!i)return demo()
+let task=i===last?(random??=generate()):pages[i],html='',title='Write as a single power.',hint='Click a power to expand it. Click again to collapse it.',answers=[],buttons=[],extra='',fields=0
+function box(){return '<sup><input class=inequality aria-label="Exponent '+(++fields)+'" inputmode=numeric maxlength=3></sup>'}
+const math=t=>'<div class=math>'+t+'</div>',base=b=>isNaN(b)?'<i>'+b+'</i>':b,pow=(b,e)=>base(b)+(e===1?'':'<sup>'+e+'</sup>')
+function power(b,e,k){
+if(e<0){answers.push(-e);return '<span>'+base(b)+box()+'</span>'}
+if(e===1||!expand)return '<span>'+pow(b,e)+'</span>'
+buttons.push([base(b),e,k])
+return '<button class="power c'+k%4+'" aria-pressed=false>'+pow(b,e)+'</button>'
+}
+let mixed=['Grouped','Move','Move again','Independent','Implicit','Reverse','Large'].indexOf(task),expand=i<13||i===last
+if(Array.isArray(task)){
+let [b,...es]=task,total=es.reduce((a,v)=>a+Math.abs(v),0),reverse=es.some(e=>e<0)
+expand=expand&&total<=15
+if(!expand)hint='Use the pattern you noticed. Expansion is off.'
+let left=es.map((e,k)=>power(b,e,k)).join(' · ')
+if(reverse){title='Find the missing exponent.';let right=power(b,total,es.length);html=math(left+' = '+right)}
+else{answers=[total];html=math(left+' = <span>'+base(b)+box()+'</span>')}
+}else{
+hint='Use positive whole numbers for the exponents.'
+switch(task){
+case 'Count':html=math(Array(5).fill('<i>x</i>').join(' · ')+' = <span><i>x</i>'+box()+'</span>');answers=[5];break
+case 'Three ways':title='Make 100 three different ways.';hint='Switching the order counts as the same pair.';for(let j=0;j<3;j++)html+=math('<span>𝑥<sup>100</sup> = 𝑥'+box()+' · 𝑥'+box()+'</span>');break
+case 'Balance':title='Make both sides equivalent.';html=math('<span>𝑥¹⁷ · 𝑥²³ = 𝑥'+box()+' · 𝑥¹⁵</span>');answers=[25]
+}}
+if(mixed>=0){
+let letters=mixed===2?'ab':'xy', exps=[[3,2,4,2],[3,4,2,3],[2,3,2,4],[3,4,2,5],[3,1,1,5],[3,2,-4,-5],[23,17,42,35]][mixed],order=['0011','0101','0110'][mixed]||'0101'
+title=mixed===5?'Find both missing exponents.':'Simplify the product.'
+hint='Drag factors to rearrange them.'+(mixed===6?' Expansion is off.':' Click a power to expand or collapse it.')
+let parts=exps.map((e,j)=>{
+let b=letters[order[j]],z=e<0?box():e===1?'':'<sup>'+e+'</sup>'
+return '<span tabindex="0" role="button" class="tile '+(mixed<3?'c'+order[j]:'')+'" data-b="'+b+'" data-e="'+e+'"><i>'+b+'</i>'+z+'</span>'
+})
+answers=mixed===5?[4,5]:Array.from(letters,(_,k)=>exps.reduce((v,e,j)=>v+(+order[j]===k?e:0),0))
+html=math('<div id="row">'+parts.join('')+'</div> = <span><i>'+letters[0]+'</i>'+(mixed===5?'<sup>7</sup>':box())+'<i>'+letters[1]+'</i>'+(mixed===5?'<sup>7</sup>':box())+'</span>')
+extra='<button id="reset">Reset order</button>'
+}
+function accuracy(){return attempts?Math.round(score/attempts*100)+'% correct · '+score+'/'+attempts:'—% correct · 0/0'}
+if(i===last)extra='<select id=mode aria-label="Practice mode"><option>Mixed</option><option>Simplify</option><option>Missing exponent</option></select> <b id=rate aria-live=polite>'+accuracy()+'</b>'
+$('hint').textContent=hint
+w.innerHTML=(i===last?'<div class="stats">'+extra+'</div>':'')+'<section class="exercise"><h2>'+title+'</h2>'+html+'<div class="actions">'+(i===last?'':extra)+'<button class=primary id=action>Check</button><output aria-live=polite></output></div></section>'
+if(i===last){$('mode').value=mode;$('mode').onchange=e=>{mode=e.target.value;fresh()}}
+w.querySelectorAll('.power').forEach((el,k)=>el.onclick=slidingPower(el,...buttons[k]))
+let inputs=[...w.querySelectorAll('input')],out=w.querySelector('output'),action=$('action')
+if(mixed>=0)dragTiles(mixed!==6)
+for(const eq of w.querySelectorAll('.math')){
+ const widest=Math.max(0,...Array.from(eq.querySelectorAll('.slidePower'),el=>Number(el.dataset.expandedWidth)))
+ if(widest)eq.style.setProperty('--fit','calc((100vw - 115px) / '+(widest+.3)+')')
+}
+inputs.forEach((el,k)=>{el.value=s.values?.[k]||'';el.oninput=()=>{el.classList.remove('inequality-incorrect');s.values=inputs.map(x=>x.value);out.textContent=''};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();let next=inputs.slice(k+1).find(x=>!x.value);if(next)next.focus();else action.click()}}})
+function success(){
+s.ok=true;document.body.className='done';out.className='';out.textContent=''
+let target=Array.from(w.querySelectorAll('section .math')).at(-1)
+if(target&&!target.querySelector('.tick'))target.insertAdjacentHTML('beforeend','<span class="tick" aria-label="Correct">✓</span>')
+inputs.forEach(el=>{
+ const printed=document.createElement('span')
+ printed.className='printed'
+ printed.textContent=String(Number(el.value))
+ el.before(printed)
+ el.style.visibility='hidden'
+ el.disabled=true
+})
+action.textContent=i===last?'Correct! Next Problem →':'Correct! Next Page →'
+action.focus({preventScroll:true})
+}
+function fail(msg){out.textContent=msg;out.className='bad';w.classList.remove('workspace-incorrect');void w.offsetWidth;w.classList.add('workspace-incorrect')}
+action.onclick=()=>{
+if(i===1){clearHint('click');clearHint('collapse')}
+if(i===20)clearHint('drag')
+if(s.ok)return i===last?fresh():go(i+1)
+if(inputs.some(x=>!x.value.trim())){inputs.find(x=>!x.value.trim()).focus();fail('Fill in each exponent.');return}
+let v=inputs.map(el=>Number(el.value)),seen=new Set(),bad=[]
+if(task==='Three ways'){for(let j=0;j<6;j+=2){let a=v[j],b=v[j+1],key=Math.min(a,b);if(a+b!==100||key<1||seen.has(key))bad.push(j,j+1);else seen.add(key)}}
+else bad=v.map((a,j)=>a===answers[j]?-1:j)
+inputs.forEach((el,k)=>el.classList.toggle('inequality-incorrect',bad.includes(k)||!/^\d+$/.test(el.value)))
+let err=w.querySelector('input.inequality-incorrect')
+if(i===last&&!s.counted){s.counted=true;attempts++;if(!err)score++;$('rate').textContent=accuracy()}
+if(err){fail(task==='Three ways'?'Check the marked pairs for repeats and totals.':'Try again.');err.focus();err.select()}else success()
+}
+if(i===1||i===20)w.querySelector('.exercise').classList.add('guided')
+if(i===1)guide('click',w.querySelector('.power'))
+if(i===20){const tiles=w.querySelectorAll('.tile');guide('drag',tiles[2],tiles[1])}
+if(s.ok)success();else inputs[0]?.focus({preventScroll:true})
+}
+function generate(){let r=n=>Math.floor(Math.random()*n),es=Array.from({length:2+r(3)},()=>2+r(Math.random()<.25?39:3));if(mode==='Missing exponent'||mode==='Mixed'&&r(2))es[r(es.length)]*=-1;return ['xamy'[r(4)],...es]}
+function fresh(){delete states[last];random=null;go(last)}
+function finish(){w.innerHTML='<div class=celebration style="min-height:100%"><div class=celebration-card><div class=checkmark>✓</div><h2>Ready for practice?</h2><p>'+Object.values(states).filter(x=>x.ok).length+' checked pages correct</p><br><button onclick="go(1)">Review</button> <button class=primary onclick="go(last)">Infinite practice →</button></div></div>'}
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1)
+function slidingPower(el,glyph,n,index){
+ const ink=['#2874db','#d5751a','#008679','#8547be'][index%4]
+ el.style.setProperty('--line-ink',ink)
+ el.classList.add('slidePower')
+ let expanded=false,progress=0,frame,previous
+ const duration=400
+ const equation=el.closest('.math')
+ let anchor
+
+ el.setAttribute('aria-pressed','false')
+ el.innerHTML='<span class="origin">'+glyph+'</span><span class="exponent"><sup>'+n+'</sup></span>'+Array.from({length:n-1},()=>'<span class="copy"><span class="times">·</span>'+glyph+'</span>').join('')+'<span class="trace"></span>'
+ let origin=el.firstElementChild, exponent=origin.nextElementSibling, copies=[...el.querySelectorAll('.copy')],trace=el.lastElementChild
+ const baseWidth=origin.getBoundingClientRect().width/parseFloat(getComputedStyle(origin).fontSize)
+ const stride=baseWidth+.67
+ el.dataset.expandedWidth=baseWidth+stride*(n-1)
+ let clamp=v=>Math.max(0,Math.min(v,1)),smooth=v=>v*v*(3-2*v)
+ function paint(){
+  const p=progress, fade=clamp(p/.19)
+  exponent.style.opacity=expanded||p>0?0:1
+  let amount=0
+  for(let j=0;j<copies.length;j++){
+   const local=clamp(p*(1+.8*(n-2))-.8*j)
+   const f=smooth(local),piece=copies[j]
+   piece.style.width=f*stride+'em'
+   piece.style.opacity=clamp(local*6)
+   piece.style.transform='translate('+(-stride*(1-f))+'em,'+(-.19*Math.sin(local*Math.PI))+'em)'
+   piece.firstChild.style.opacity=clamp((local-.55)/.45)
+   amount+=f*stride
+  }
+  exponent.style.width=Math.max(0,(n>=10?.69:.41)-amount)+'em'
+  trace.style.width=(amount+baseWidth*smooth(fade))+'em'
+  trace.style.opacity=fade
+  el.setAttribute('aria-label',expanded?Array(n).fill(origin.textContent).join(' times '):origin.textContent+' to the power '+n)
+ }
+ paint()
+ function step(now){
+  if(!el.isConnected)return
+  progress=clamp(progress+(expanded?1:-1)*Math.max(0,now-previous)/duration)
+  previous=now
+  paint()
+  equation.style.transform='none'
+  const natural=origin.getBoundingClientRect()
+  const shift='translate('+(anchor.left-natural.left)+'px,'+(anchor.top-natural.top)+'px)'
+  equation.style.transform=shift
+  if(progress!==(expanded?1:0)){frame=requestAnimationFrame(step);return}
+  equation.unfolding=false
+  const motion=equation.animate([{transform:shift},{transform:'translate(0,0)'}],{duration:250,delay:100,fill:'backwards',easing:'cubic-bezier(.4,0,.2,1)'})
+  equation.style.transform='none'
+  equation.centerMotion=motion
+ }
+ return ()=>{
+  if(equation.unfolding&&equation.unfolding!==el)return
+  anchor=origin.getBoundingClientRect()
+  equation.centerMotion?.cancel()
+  expanded=!expanded
+  if(i===1){
+   if(!expanded)clearHint('collapse')
+   else if(!seenHint('click')){
+    clearHint('click')
+    const pageState=s
+    setTimeout(()=>{if(i===1&&s===pageState&&expanded&&el.isConnected)guide('collapse',el)},760)
+   }
+  }
+  if(i===20&&w.querySelector('.guide'))setTimeout(()=>{if(el.isConnected)w.querySelector('.guide')?.reposition()},770)
+  el.setAttribute('aria-pressed',expanded)
+  cancelAnimationFrame(frame)
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){progress=+expanded;paint();equation.style.transform='none';equation.unfolding=false;return}
+  equation.unfolding=el
+  previous=performance.now()
+  step(previous)
+ }
+}
+
+function dragTiles(expand){
+const row=$('row'),tiles=[...row.children]
+function move(el,to){
+let a=[...row.children],old=a.map(x=>x.getBoundingClientRect()),index=a.indexOf(el)
+if(to<0||to>=a.length||index===to)return
+if(i===20)clearHint('drag')
+row.insertBefore(el,to>index?a[to].nextSibling:a[to])
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)a.forEach((x,j)=>{let b=x.getBoundingClientRect();x.animate([{transform:'translate('+(old[j].x-b.x)+'px,'+(old[j].y-b.y)+'px)'},{transform:'none'}],{duration:190})})
+}
+$('reset').onclick=()=>row.append(...tiles)
+tiles.forEach((el,j)=>{
+const toggle=expand&&+el.dataset.e>1?slidingPower(el,'<i>'+el.dataset.b+'</i>',+el.dataset.e,j):()=>{}
+el.onkeydown=e=>{if(e.target!==el)return
+if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}
+if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(el,[...row.children].indexOf(el)+(e.key==='ArrowLeft'?-1:1));el.focus()}}
+el.onpointerdown=e=>{
+const math=row.closest('.math')
+if(e.target.tagName==='INPUT'||e.button!==0||row.busy||math.unfolding)return
+if(math.centerMotion?.playState==="running")math.centerMotion.finish()
+math.centerMotion=null
+row.busy=true
+row.setPointerCapture(e.pointerId)
+const initial=[...row.children],from=initial.indexOf(el),rects=initial.map(x=>x.getBoundingClientRect()),rect=rects[from],area=row.getBoundingClientRect()
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let ghost,slot=from
+function place(to){
+ if(to===slot)return
+ const starts=initial.map(x=>x.getBoundingClientRect())
+ initial.forEach(x=>x.getAnimations().forEach(a=>a.cancel()))
+ const rest=initial.filter(x=>x!==el)
+ row.insertBefore(el,rest[to]||null)
+ slot=to
+ if(!reduced)initial.forEach((x,k)=>{
+  if(x===el)return
+  const b=x.getBoundingClientRect()
+  x.animate([{transform:'translate('+(starts[k].left-b.left)+'px,'+(starts[k].top-b.top)+'px)'},{transform:'none'}],{duration:170,easing:'ease-out'})
+ })
+}
+function inside(f){return f.clientX>=area.left&&f.clientX<=area.right&&f.clientY>=area.top&&f.clientY<=area.bottom}
+function target(f){
+ if(!inside(f))return from
+ let best=Infinity,to=from
+ rects.forEach((b,k)=>{
+ const d=Math.hypot(Math.max(b.left-f.clientX,0,f.clientX-b.right),Math.max(b.top-f.clientY,0,f.clientY-b.bottom))
+ if(d<best){best=d;to=k}
+ })
+ return to
+}
+row.onpointermove=f=>{
+ if(f.pointerId!==e.pointerId)return
+ const dx=f.clientX-e.clientX,dy=f.clientY-e.clientY
+ if(!ghost&&Math.hypot(dx,dy)<5)return
+ if(!ghost){
+  if(i===20)clearHint('drag')
+  ghost=el.cloneNode(true)
+  ghost.classList.add('ghost')
+  ghost.setAttribute('aria-hidden','true')
+  ghost.inert=true
+  const cs=getComputedStyle(el)
+  Object.assign(ghost.style,{fontSize:cs.fontSize,fontFamily:cs.fontFamily,lineHeight:cs.lineHeight,width:rect.width+'px',height:rect.height+'px',transformOrigin:(e.clientX-rect.left)+'px '+(e.clientY-rect.top)+'px'})
+  row.closest('.math').append(ghost)
+  el.classList.add('lifted')
+  document.body.classList.add('dragging')
+ }
+ ghost.style.left=rect.left+dx+'px'
+ ghost.style.top=rect.top+dy+'px'
+ place(target(f))
+}
+function end(f){
+ if(f.pointerId!=null&&f.pointerId!==e.pointerId)return
+ row.onpointermove=row.onpointerup=row.onpointercancel=row.onlostpointercapture=null
+ window.removeEventListener('keydown',escape)
+ window.removeEventListener('blur',end)
+ row.busy=false
+ if(row.hasPointerCapture(e.pointerId))row.releasePointerCapture(e.pointerId)
+ if(!ghost){if(f.type==='pointerup')toggle();return}
+ place(f.type==='pointerup'?target(f):from)
+ const source=ghost.getBoundingClientRect()
+ ghost.remove()
+ document.body.classList.remove('dragging')
+ el.classList.remove('lifted')
+ const dest=el.getBoundingClientRect()
+ if(!reduced)el.animate([{transform:'translate('+(source.left-dest.left)+'px,'+(source.top-dest.top)+'px) scale(1.08)',transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:185,easing:'ease-out'})
+}
+function escape(f){if(f.key==='Escape')end(f)}
+window.addEventListener('keydown',escape)
+window.addEventListener('blur',end)
+row.onpointerup=row.onpointercancel=row.onlostpointercapture=end
+}
+
+})
+}
+function demo(){
+$('hint').textContent='What does an exponent mean?'
+const data=[['x',4,'four'],['y',5,'five'],['7',3,'three']]
+w.innerHTML='<section class="film">'+data.map(([b,n,word])=>{
+let base=b==='7'?b:'<i>'+b+'</i>'
+return '<article><div class="line"><svg aria-hidden="true"><path fill="none" stroke="#85ade9" stroke-width="2" stroke-dasharray="3 6"/></svg><span class="blue">'+base+'</span><sup class="purple">'+n+'</sup> <span>=</span> '+Array.from({length:n},(_,k)=>(k?'<span>·</span> ':'')+'<span class="blue">'+base+'</span>').join(' ')+'</div><p>“Multiply the base <b class="blue">'+base+'</b> by itself <b class="purple">'+word+' times</b>.”</p></article>'
+}).join('')+'<p id="rule">The base tells you what to multiply. The exponent tells you how many times.</p></section><footer><button id=play>Ⅱ Pause</button><button id=replay>↻ Replay</button><progress max=19000 value=0></progress><button class=primary id=start>Your turn →</button></footer>'
+let t=0,then=performance.now(),run=true,waiting=false,passed=0,play=$('play'),rows=[...w.querySelectorAll('article')],clamp=v=>Math.max(0,Math.min(1,v)),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+function draw(now){
+if(run)t=Math.min(19000,t+now-then);then=now
+if(passed===0&&t>=6100){t=6100;run=false;waiting=true}
+if(passed===1&&t>=12800){t=12800;run=false;waiting=true}
+if(passed===2&&t>=13300){t=13300;run=false;waiting=true}
+rows.forEach((r,j)=>{
+let u=t-[0,6200,13300][j],items=[...r.querySelectorAll('span')],src=items[0]
+r.style.visibility=u<0?'hidden':'visible'
+let path=r.querySelector('path')
+path.setAttribute('d','')
+items.slice(1).forEach((x,k)=>{
+let f=clamp((u-600-850*Math.floor(k/2))/720)
+x.style.opacity=k%2?(f>0?1:0):clamp(5*f)
+if(k%2&&!still){
+let start=src.offsetLeft+src.offsetWidth/2,end=x.offsetLeft+x.offsetWidth/2,y=src.offsetTop+src.offsetHeight/2,h=x.offsetHeight*.54
+x.style.transform='translate('+((start-end)*(1-f))+'px,'+(-4*h*f*(1-f))+'px)'
+if(f>0&&f<1)path.setAttribute('d','M'+start+' '+y+' Q'+(start+end)/2+' '+(y-2*h)+' '+end+' '+y)
+
+}
+})
+let caption=r.querySelector('p')
+caption.style.opacity=clamp((u-650-850*data[j][1])/500)
+})
+$('rule').textContent=waiting?'What do you think will happen next? Click Continue when ready.':'“The base tells you what to multiply.\nThe exponent tells you how many times.”'
+$('rule').style.opacity=waiting&&passed===2?1:clamp((t-17600)/700)
+play.textContent=waiting?'Continue →':run?'Ⅱ Pause':'▶ Play'
+play.classList.toggle('primary',waiting);play.hidden=t===19000
+$('start').hidden=t<19000
+w.querySelector('progress').value=t
+if(run&&t<19000)frame=requestAnimationFrame(draw)
+}
+play.onclick=()=>{if(waiting){passed++;waiting=false}run=!run;cancelAnimationFrame(frame);draw(then=performance.now())}
+$('replay').onclick=()=>{cancelAnimationFrame(frame);t=0;run=true;waiting=false;passed=0;draw(then=performance.now())}
+$('start').onclick=()=>go(1);draw(then)
+}
+go(0)</script></html>
