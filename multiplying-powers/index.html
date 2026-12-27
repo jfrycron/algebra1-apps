@@ -326,11 +326,10 @@ let i=0,frame,mode='Mixed',score=0,attempts=0,random,states={},s
 const last=pages.length-1
 const seenHints=new Set()
 function seenHint(key){
- try{return seenHints.has(key)||sessionStorage.getItem('powers-hint-'+key)==='yes'}catch{return seenHints.has(key)}
+ return seenHints.has(key)
 }
 function clearHint(key){
  seenHints.add(key)
- try{sessionStorage.setItem('powers-hint-'+key,'yes')}catch{}
  w.querySelector('.guide')?.remove()
 }
 function guide(key,source,target=source){
