@@ -319,8 +319,19 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 @keyframes point{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.guide{animation:none}}
 @media(max-width:600px){.guide{font-size:17px}}
+.app-header .nav-pill button#jump{display:flex;align-items:center;justify-content:center;gap:5px;width:108px;padding:0 5px;background:transparent;border:1px solid transparent}
+.app-header .nav-pill button#jump:after{content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 0 0 3px}
+.app-header .nav-pill button#jump:is(:hover,[aria-expanded=true]){background:#eaf2ff;border-color:#a3c4f0}
+#chooser{position:absolute;top:calc(100% + 8px);right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:min(396px,calc(100vw - 24px));gap:6px;padding:12px;background:white;border:1px solid #cbd6e5;border-radius:16px;box-shadow:0 10px 30px #10214130;pointer-events:auto}
+#chooser button{position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;padding:0;font-size:17px;font-weight:650;border-radius:9px;background:white;border:1px solid #ccd8e6;color:#233957}
+#chooser button.complete{background:#d9f7e7;color:#106144;border-color:#82d2ab}
+#chooser .complete:after{content:'✓';position:absolute;top:0;right:2px;font-size:11px}
+#chooser button[aria-current=page]{background:#1864ce;color:white;border-color:#1864ce}
+#chooser button:is(:hover,:focus-visible){outline:2px solid #174a89;outline-offset:1px}
+@media(max-width:760px){.app-header .nav-pill{gap:5px}.app-header .nav-pill button#jump{font-size:14px;width:78px;min-width:78px}.app-header .nav-pill #next{min-width:73px;width:73px}.app-header .nav-pill #prev{min-width:38px;width:38px}#chooser{gap:4px;padding:8px}#chooser button{font-size:15px}.title-group h1{max-width:calc(100% - 205px)}}
+@media(max-width:440px){.app-header{display:flex;flex-direction:column;align-items:stretch}.title-group h1{max-width:none}.title-group p{margin:4px 0}.header-slot{align-self:stretch}.nav-pill{margin-left:auto}#chooser .complete:after{font-size:9px}}
 </style>
-<main class=app-shell><header class=app-header><div class=title-group><h1>Multiplying Powers</h1><p id=hint></p></div><div class=header-slot><div class=nav-pill><button aria-label=Previous id=prev><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span id=jump></span><button aria-label="Next screen" id=next>Next <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></header><div class=workspace id=work></div></main>
+<main class=app-shell><header class=app-header><div class=title-group><h1>Multiplying Powers</h1><p id=hint></p></div><div class=header-slot><div class=nav-pill><button aria-label=Previous id=prev><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button id=jump aria-controls=chooser aria-expanded=false title="Jump to a page"></button><button aria-label="Next screen" id=next>Next <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><nav id=chooser aria-label="Jump to a page" hidden></nav></div></header><div class=workspace id=work></div></main>
 <script>const $=id=>document.getElementById(id), w=$('work'), jump=$('jump')
 const pages=['Watch',['x',3,2],['x',4,3],['x',2,6],['a',2,3,4],['m',3,2,2,3],['x',3,1,4],['7',3,2],'Count',['x',3,-5],['x',-5,6],['x',3,-4,5],['a',-6,2,3,4],['x',43,28],['x',32,-53],['x',-57,67],['m',23,17,35],['x',12,-23,38,27],'Three ways','Grouped','Move','Move again','Independent','Implicit','Reverse','Large','Balance','Practice']
 let i=0,frame,mode='Mixed',score=0,attempts=0,random,states={},s
@@ -363,7 +374,52 @@ function guide(key,source,target=source){
 }
 window.addEventListener('resize',()=>w.querySelector('.guide')?.reposition())
 
+const chooser=$('chooser'),completed=new Set()
+function closePages(focus=false){
+ chooser.hidden=true
+ jump.setAttribute('aria-expanded','false')
+ if(focus)jump.focus()
+}
+function highlightPages(){
+ Array.from(chooser.children).forEach((button,n)=>{
+  const done=completed.has(n)
+  button.classList.toggle('complete',done)
+  button.setAttribute('aria-current',n===i?'page':'false')
+  button.setAttribute('aria-label','Page '+(n+1)+(done?', completed':''))
+ })
+}
+function markDone(){
+ completed.add(i)
+ if(!chooser.hidden)highlightPages()
+}
+pages.forEach((_,n)=>{
+ const b=document.createElement('button')
+ b.textContent=n+1
+ b.onclick=()=>{
+  closePages(true)
+  if(n!==i)go(n)
+ }
+ chooser.append(b)
+})
+jump.onclick=()=>{
+ if(!chooser.hidden)return closePages(true)
+ highlightPages()
+ chooser.hidden=false
+ jump.setAttribute('aria-expanded','true')
+ chooser.children[i].focus({preventScroll:true})
+}
+chooser.onkeydown=e=>{
+ const n=Array.from(chooser.children).indexOf(e.target)
+ const next={ArrowLeft:n-1,ArrowRight:n+1,ArrowUp:n-7,ArrowDown:n+7,Home:0,End:last}[e.key]
+ if(next!==undefined){e.preventDefault();chooser.children[next]?.focus()}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!chooser.hidden)closePages(true)})
+function dismissPages(e){if(!chooser.hidden&&!chooser.contains(e.target)&&!jump.contains(e.target))closePages()}
+document.addEventListener('pointerdown',dismissPages)
+document.addEventListener('focusin',dismissPages)
+
 function go(n){
+closePages()
 cancelAnimationFrame(frame);i=n;s=states[i]??={};document.body.className=s.ok?'done':''
 jump.textContent=(i+1)+' of '+pages.length
 $('prev').disabled=!i;$('next').disabled=i===last
@@ -423,7 +479,7 @@ for(const eq of w.querySelectorAll('.math')){
 }
 inputs.forEach((el,k)=>{el.value=s.values?.[k]||'';el.oninput=()=>{el.classList.remove('inequality-incorrect');s.values=inputs.map(x=>x.value);out.textContent=''};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();let next=inputs.slice(k+1).find(x=>!x.value);if(next)next.focus();else action.click()}}})
 function success(){
-s.ok=true;document.body.className='done';out.className='';out.textContent=''
+markDone();s.ok=true;document.body.className='done';out.className='';out.textContent=''
 let target=Array.from(w.querySelectorAll('section .math')).at(-1)
 if(target&&!target.querySelector('.tick'))target.insertAdjacentHTML('beforeend','<span class="tick" aria-label="Correct">✓</span>')
 inputs.forEach(el=>{
@@ -659,7 +715,7 @@ caption.style.opacity=clamp((u-650-850*data[j][1])/500)
 $('rule').textContent=waiting?'What do you think will happen next? Click Continue when ready.':'“The base tells you what to multiply.\nThe exponent tells you how many times.”'
 $('rule').style.opacity=waiting&&passed===2?1:clamp((t-17600)/700)
 play.textContent=waiting?'Continue →':run?'Ⅱ Pause':'▶ Play'
-play.classList.toggle('primary',waiting);play.hidden=t===19000
+play.classList.toggle('primary',waiting);play.hidden=t===19000;if(t===19000)markDone()
 $('start').hidden=t<19000
 w.querySelector('progress').value=t
 if(run&&t<19000)frame=requestAnimationFrame(draw)
